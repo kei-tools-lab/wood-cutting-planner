@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>DIY Wood Cut Planner & Material Cost Calculator</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#a6b4c7;--accent:#38bdf8;--success:#34d399;--warn:#fbbf24;--danger:#fb7185;--border:#3a4a60}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 16px 48px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.container{max-width:980px;margin:auto}
+header{text-align:center;margin:8px 0 24px}
+.badge{display:inline-block;padding:4px 12px;border:1px solid #38bdf855;border-radius:99px;background:#38bdf81a;color:var(--accent);font-size:.75rem;font-weight:700}
+h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.2;margin:12px 0 8px}
+.subtitle{color:var(--muted);font-size:.95rem;max-width:680px;margin:auto}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;margin-bottom:18px;min-width:0}
+.card h2{font-size:1.05rem;color:var(--accent);margin:0 0 15px}
+.hint{color:var(--muted);font-size:.8rem;margin:8px 0 0}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{font:inherit;cursor:pointer}
+.preset-btn,.secondary-btn{border:1px solid var(--border);border-radius:8px;background:#ffffff0a;color:var(--text);padding:9px 11px;font-size:.82rem}
+.preset-btn:hover,.secondary-btn:hover{border-color:var(--accent);color:var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field label{display:block;color:var(--muted);font-size:.8rem;margin:0 0 5px}
+input,select{width:100%;min-width:0;background:#0f172a;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:11px 10px;font:inherit;font-size:.95rem}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.unit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.unit-row label{font-size:.82rem;color:var(--muted)}
+.unit-row select{width:auto;min-width:115px}
+.part-head,.part-row{display:grid;grid-template-columns:minmax(90px,1.35fr) minmax(75px,1fr) minmax(65px,.7fr) auto;gap:8px;align-items:center}
+.part-head{font-size:.72rem;color:var(--muted);padding:0 2px 6px}
+.part-row{margin-bottom:9px}
+.part-row input{padding:10px 8px}
+.icon-btn{width:40px;height:42px;border:1px solid #fb718555;border-radius:8px;background:#fb71851a;color:var(--danger);font-size:1.2rem;font-weight:700}
+.part-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.add-btn{flex:1;min-width:150px;border:1px dashed var(--accent);border-radius:8px;background:#38bdf815;color:var(--accent);padding:11px;font-weight:650}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:#0f172aaa;border:1px solid var(--border);border-radius:10px;padding:13px 8px;text-align:center}
+.stat-label{font-size:.73rem;color:var(--muted)}
+.stat-value{font-size:clamp(1.05rem,3vw,1.45rem);font-weight:800;color:var(--success);margin-top:4px;overflow-wrap:anywhere}
+.stat:nth-child(2) .stat-value{color:var(--accent)}
+.stat:nth-child(3) .stat-value{color:var(--warn)}
+.board{margin:14px 0}
+.board-title{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted);margin-bottom:5px}
+.board-bar{height:30px;display:flex;overflow:hidden;border:1px solid var(--border);border-radius:7px;background:#0f172a}
+.segment{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;color:#082032;font-size:.72rem;font-weight:800;border-right:2px solid #0f172a}
+.segment:nth-child(even){background:var(--success)!important}
+.offcut{height:100%;background:#64748b55;border-left:1px dashed #cbd5e1;flex:0 0 auto}
+.notice{padding:11px 12px;border-radius:9px;background:#fbbf2414;border:1px solid #fbbf2444;color:#fde68a;font-size:.85rem;margin-top:12px}
+.error{padding:11px 12px;border-radius:9px;background:#fb71851a;border:1px solid #fb718555;color:#fecdd3;font-size:.85rem;margin:12px 0}
+.empty{color:var(--muted);font-size:.88rem;padding:12px 0}
+.explain{font-size:.78rem;color:var(--muted);margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:12px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.card{padding:17px}}
+@media(max-width:430px){body{padding:14px 10px 36px}.card{padding:14px}.summary{gap:6px}.stat{padding:10px 5px}.stat-label{font-size:.66rem}.part-head,.part-row{grid-template-columns:minmax(75px,1.25fr) minmax(65px,1fr) minmax(48px,.7fr) 36px;gap:5px}.part-row input{font-size:.84rem;padding:9px 6px}.icon-btn{width:36px;height:40px}.fields{gap:9px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <span class="badge">FREE DIY PLANNING TOOL</span>
+  <h1>DIY Wood Cut Planner</h1>
+  <p class="subtitle">Plan your cuts before you buy. Estimate how many boards you need, how to cut them, and the material cost.</p>
+</header>
+
+<div class="layout">
+  <div>
+    <section class="card">
+      <h2>1. Stock Board Settings</h2>
+      <div class="unit-row">
+        <label for="unit">Measurement units</label>
+        <select id="unit" aria-label="Measurement units">
+          <option value="in">Inches (in)</option>
+          <option value="mm">Millimeters (mm)</option>
+        </select>
+      </div>
+      <div class="preset-row" id="presets">
+        <button class="preset-btn" data-length="96" data-price="5.99">2×4 · 8 ft</button>
+        <button class="preset-btn" data-length="120" data-price="7.49">2×4 · 10 ft</button>
+        <button class="preset-btn" data-length="144" data-price="8.99">2×4 · 12 ft</button>
+        <button class="preset-btn" data-length="96" data-price="8.49">2×6 · 8 ft</button>
+      </div>
+      <div class="fields">
+        <div class="field"><label for="stockLen">Stock length (<span class="unit-label">in</span>)</label><input id="stockLen" type="number" min="0.01" step="any" value="96"></div>
+        <div class="field"><label for="stockPrice">Price per board (USD)</label><input id="stockPrice" type="number" min="0" step="0.01" value="5.99"></div>
+        <div class="field"><label for="kerf">Saw blade kerf (<span class="unit-label">in</span>)</label><input id="kerf" type="number" min="0" step="any" value="0.125"></div>
+      </div>
+      <p class="hint">Presets are sample prices, not live store prices. Edit the length and price to match your lumberyard.</p>
+      <p class="hint">2×4 and 2×6 are nominal lumber sizes. This planner calculates length cuts only; board width and thickness do not affect the result.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Parts to Cut</h2>
+      <div class="part-head"><span>Part name</span><span>Length (<span class="unit-label">in</span>)</span><span>Qty</span><span></span></div>
+      <div id="partsList"></div>
+      <div class="part-actions">
+        <button class="add-btn" id="addPart">＋ Add a part</button>
+        <button class="secondary-btn" id="resetParts">Reset example</button>
+      </div>
+      <p class="hint">Use the copy button on a row to quickly duplicate a part with the same dimensions.</p>
+    </section>
+  </div>
+
+  <div>
+    <section class="card">
+      <h2>3. Cutting Plan & Estimate</h2>
+      <div class="summary">
+        <div class="stat"><div class="stat-label">Boards needed</div><div class="stat-value" id="resBoards">0</div></div>
+        <div class="stat"><div class="stat-label">Estimated material cost</div><div class="stat-value" id="resCost">$0.00</div></div>
+        <div class="stat"><div class="stat-label">Material utilization</div><div class="stat-value" id="resYield">0%</div></div>
+      </div>
+      <div id="message" aria-live="polite"></div>
+      <div id="boardsDiagram"><p class="empty">Add parts to see your cutting plan.</p></div>
+      <p class="explain">The plan uses a First-Fit Decreasing (FFD) heuristic to group longer pieces first. It is a practical estimate, not a guaranteed mathematically optimal solution. Kerf is counted between adjacent pieces; end trimming and damaged board ends are not included. Utilization is finished part length divided by total purchased board length.</p>
+    </section>
+    <section class="card">
+      <h2>Before You Buy</h2>
+      <p class="hint">Double-check your measurements, actual board lengths, saw kerf, and local prices. Leave extra material for mistakes, end trimming, and grain or defect selection.</p>
+      <div class="notice">This is a planning estimate. Always verify the cutting list and available stock before purchasing.</div>
+    </section>
+  </div>
+</div>
+<footer>
+  DIY Wood Cut Planner · Free browser-based calculator · No account required
+  <br>
+  © 2026 Wood Cut Planner. All rights reserved.
+</footer>
+</div>
+
+<script>
+"use strict";
+const MM_PER_IN = 25.4;
+let unit = "in";
+let parts = [
+  {name:"Legs", length:29.5, qty:4},
+  {name:"Side rails", length:17.5, qty:4},
+  {name:"Braces", length:11.75, qty:2}
+];
+
+const $ = id => document.getElementById(id);
+const toMM = value => unit === "in" ? value * MM_PER_IN : value;
+const fromMM = value => unit === "in" ? value / MM_PER_IN : value;
+const unitText = () => unit === "in" ? "in" : "mm";
+const fmtLength = mm => {
+  const value = fromMM(mm);
+  return `${Number(value.toFixed(unit === "in" ? 2 : 1))} ${unitText()}`;
+};
+const money = value => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(value);
+
+function updateUnitLabels(){
+  document.querySelectorAll(".unit-label").forEach(el => el.textContent = unitText());
+}
+function setStock(lengthInches, price){
+  $("stockLen").value = unit === "in" ? lengthInches : (lengthInches * MM_PER_IN).toFixed(1);
+  $("stockPrice").value = price.toFixed(2);
+  calculate();
+}
+function renderParts(){
+  const container = $("partsList");
+  container.replaceChildren();
+  parts.forEach((part,index)=>{
+    const row=document.createElement("div");
+    row.className="part-row";
+    const name=document.createElement("input");
+    name.type="text"; name.placeholder="e.g. Leg"; name.value=part.name;
+    name.setAttribute("aria-label",`Part ${index+1} name`);
+    name.addEventListener("input",()=>{parts[index].name=name.value;});
+    const length=document.createElement("input");
+    length.type="number"; length.min="0.01"; length.step="any"; length.value=part.length;
+    length.setAttribute("aria-label",`Part ${index+1} length in ${unitText()}`);
+    length.addEventListener("input",()=>{parts[index].length=length.value === "" ? "" : Number(length.value);calculate();});
+    const qty=document.createElement("input");
+    qty.type="number"; qty.min="1"; qty.step="1"; qty.value=part.qty;
+    qty.setAttribute("aria-label",`Part ${index+1} quantity`);
+    qty.addEventListener("input",()=>{parts[index].qty=qty.value === "" ? "" : Number(qty.value);calculate();});
+    const actions=document.createElement("div");
+    actions.style.display="flex"; actions.style.gap="4px";
+    const copy=document.createElement("button");
+    copy.type="button";copy.className="secondary-btn";copy.textContent="⧉";copy.title="Duplicate part";copy.setAttribute("aria-label",`Duplicate part ${index+1}`);
+    copy.addEventListener("click",()=>{parts.splice(index+1,0,{...parts[index]});renderParts();calculate();});
+    const del=document.createElement("button");
+    del.type="button";del.className="icon-btn";del.textContent="×";del.title="Remove part";del.setAttribute("aria-label",`Remove part ${index+1}`);
+    del.addEventListener("click",()=>{parts.splice(index,1);renderParts();calculate();});
+    actions.append(copy,del);
+    row.append(name,length,qty,actions);
+    container.appendChild(row);
+  });
+}
+function showError(message){
+  $("message").replaceChildren();
+  const div=document.createElement("div");div.className="error";div.textContent=message;
+  $("message").appendChild(div);
+  $("resBoards").textContent="—";$("resCost").textContent="—";$("resYield").textContent="—";
+  $("boardsDiagram").replaceChildren();
+}
+function calculate(){
+  const stockInput=Number($("stockLen").value);
+  const price=Number($("stockPrice").value);
+  const kerfInput=Number($("kerf").value);
+  if(!Number.isFinite(stockInput)||stockInput<=0){showError("Enter a valid stock board length greater than zero.");return;}
+  if($("stockPrice").value===""||!Number.isFinite(price)||price<0){showError("Enter a valid board price (zero or greater).");return;}
+  if($("kerf").value===""||!Number.isFinite(kerfInput)||kerfInput<0){showError("Enter a valid saw kerf (zero or greater).");return;}
+  const stockMM=toMM(stockInput),kerfMM=toMM(kerfInput);
+  let pieces=[],totalPartMM=0,errors=[];
+  parts.forEach((p,i)=>{
+    const len=Number(p.length),qty=Number(p.qty);
+    if(p.length===""||!Number.isFinite(len)||len<=0){errors.push(`Part ${i+1}: enter a valid length greater than zero.`);return;}
+    if(p.qty===""||!Number.isInteger(qty)||qty<1){errors.push(`Part ${i+1}: quantity must be a whole number of at least 1.`);return;}
+    const lenMM=toMM(len);
+    if(lenMM>stockMM+1e-7){errors.push(`Part ${i+1} (${p.name||"Unnamed"}): ${fmtLength(lenMM)} is longer than the stock board (${fmtLength(stockMM)}).`);return;}
+    if(qty>1000){errors.push(`Part ${i+1}: quantity is too large (maximum 1,000 per row).`);return;}
+    for(let n=0;n<qty;n++)pieces.push({name:p.name.trim()||`Part ${i+1}`,lengthMM:lenMM});
+    totalPartMM+=lenMM*qty;
+  });
+  if(errors.length){showError(errors.join(" "));return;}
+  $("message").replaceChildren();
+  pieces.sort((a,b)=>b.lengthMM-a.lengthMM);
+  const boards=[];
+  for(const piece of pieces){
+    let placed=false;
+    for(const board of boards){
+      // Kerf is counted only between adjacent finished pieces.
+      const extra=board.cuts.length>0?kerfMM:0;
+      if(board.remainingMM+1e-7>=piece.lengthMM+extra){
+        board.cuts.push(piece);
+        board.remainingMM-=piece.lengthMM+extra;
+        placed=true;break;
+      }
+    }
+    if(!placed)boards.push({cuts:[piece],remainingMM:stockMM-piece.lengthMM});
+  }
+  $("resBoards").textContent=String(boards.length);
+  $("resCost").textContent=money(boards.length*price);
+  const utilization=boards.length?Math.round(totalPartMM/(boards.length*stockMM)*100):0;
+  $("resYield").textContent=`${utilization}%`;
+  const diagram=$("boardsDiagram");diagram.replaceChildren();
+  if(!boards.length){const p=document.createElement("p");p.className="empty";p.textContent="Add at least one part to generate a cutting plan.";diagram.appendChild(p);return;}
+  boards.forEach((board,i)=>{
+    const wrap=document.createElement("div");wrap.className="board";
+    const title=document.createElement("div");title.className="board-title";
+    const left=document.createElement("span");left.textContent=`Board ${i+1}`;
+    const right=document.createElement("span");right.textContent=`Offcut: ${fmtLength(Math.max(0,board.remainingMM))}`;
+    title.append(left,right);
+    const bar=document.createElement("div");bar.className="board-bar";
+    board.cuts.forEach((cut,j)=>{
+      const seg=document.createElement("div");seg.className="segment";
+      seg.style.width=`${Math.max(0,cut.lengthMM/stockMM*100)}%`;
+      seg.style.background="#38bdf8";
+      seg.textContent=fmtLength(cut.lengthMM);
+      seg.title=`${cut.name}: ${fmtLength(cut.lengthMM)}`;
+      bar.appendChild(seg);
+    });
+    const usedPct=board.cuts.reduce((sum,c)=>sum+c.lengthMM,0)/stockMM*100;
+    const offcutPct=Math.max(0,100-usedPct);
+    if(offcutPct>0.1){const off=document.createElement("div");off.className="offcut";off.style.width=`${offcutPct}%`;off.title=`Offcut (includes kerf allowance): ${fmtLength(board.remainingMM)}`;bar.appendChild(off);}
+    wrap.append(title,bar);diagram.appendChild(wrap);
+  });
+}
+function changeUnit(nextUnit){
+  if(nextUnit===unit)return;
+  const oldUnit=unit;
+  const convert=value=>oldUnit==="in"?value*MM_PER_IN:value;
+  const stock=convert(Number($("stockLen").value));
+  const kerf=convert(Number($("kerf").value));
+  unit=nextUnit;
+  $("stockLen").value=Number((unit==="in"?stock/MM_PER_IN:stock).toFixed(unit==="in"?3:1));
+  $("kerf").value=Number((unit==="in"?kerf/MM_PER_IN:kerf).toFixed(unit==="in"?3:2));
+  parts=parts.map(p=>({...p,length:Number((unit==="in"?convert(Number(p.length))/MM_PER_IN:convert(Number(p.length))).toFixed(unit==="in"?3:1))}));
+  updateUnitLabels();renderParts();calculate();
+}
+$("unit").addEventListener("change",e=>changeUnit(e.target.value));
+["stockLen","stockPrice","kerf"].forEach(id=>$(id).addEventListener("input",calculate));
+$("presets").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-length]");
+  if(btn)setStock(Number(btn.dataset.length),Number(btn.dataset.price));
+});
+$("addPart").addEventListener("click",()=>{parts.push({name:`Part ${parts.length+1}`,length:unit==="in"?12:304.8,qty:1});renderParts();calculate();});
+$("resetParts").addEventListener("click",()=>{
+  parts=[{name:"Legs",length:unit==="in"?29.5:749.3,qty:4},{name:"Side rails",length:unit==="in"?17.5:444.5,qty:4},{name:"Braces",length:unit==="in"?11.75:298.5,qty:2}];
+  renderParts();calculate();
+});
+updateUnitLabels();renderParts();calculate();
+</script>
+</body>
+</html>
